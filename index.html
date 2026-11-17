@@ -140,6 +140,7 @@
       margin-bottom: 6px;
       display: flex;
       justify-content: space-between;
+      gap: 10px;
     }
 
     .ticket-info label {
@@ -150,6 +151,7 @@
     .ticket-info span {
       font-weight: bold;
       color: #fff;
+      text-align: right;
     }
   </style>
 </head>
@@ -209,13 +211,34 @@
 
     <div class="form-group hidden" id="grupoDescarga">
       <label for="sec3">Tipo de Descarga *</label>
-      <select id="sec3" name="sec3">
+      <select id="sec3" name="sec3" onchange="cambiarSubtipoDescarga()">
         <option value="">-- Seleccionar Tipo de Descarga --</option>
         <option value="RESINAS">Descarga - Resinas</option>
         <option value="MADERAS">Descarga - Maderas</option>
         <option value="PRODUCTO TERMINADO">Descarga - Producto Terminado</option>
         <option value="OTROS">Descarga - Otros</option>
       </select>
+    </div>
+
+    <!-- Subselector exclusivo para Descarga - Maderas -->
+    <div class="form-group hidden" id="grupoTipoMadera">
+      <label for="tipoMadera">Tipo de Madera *</label>
+      <select id="tipoMadera" onchange="cambiarTipoMadera()">
+        <option value="">-- Seleccionar Tipo de Madera --</option>
+        <option value="Aserrín / Viruta">Aserrín / Viruta</option>
+        <option value="Chips Pino">Chips Pino</option>
+        <option value="Chips Euca">Chips Euca</option>
+        <option value="Raleo Pino">Raleo Pino</option>
+        <option value="Raleo Euca 2m">Raleo Euca 2m</option>
+        <option value="Raleo Euca 2,4m">Raleo Euca 2,4m</option>
+        <option value="Raleo Euca 4,5m">Raleo Euca 4,5m</option>
+      </select>
+    </div>
+
+    <!-- Campo de Número de Orden de Carga (aparece tras elegir Tipo de Madera) -->
+    <div class="form-group hidden" id="grupoOrdenCarga">
+      <label for="ordenCarga">Número de Orden de Carga *</label>
+      <input type="text" id="ordenCarga" placeholder="Ingrese el N° de Orden de Carga" maxlength="50" style="text-transform:uppercase;">
     </div>
 
     <div class="form-group">
@@ -238,6 +261,7 @@
       <div><label>Chofer:</label> <span id="tkChofer">-</span></div>
       <div><label>Patente:</label> <span id="tkPatente">-</span></div>
       <div><label>Operación:</label> <span id="tkOperacion">-</span></div>
+      <div id="tkFilaMadera" class="hidden"><label>Material / OC:</label> <span id="tkMaderaDetalle">-</span></div>
     </div>
 
     <p style="font-size:13px; font-weight:bold; color:var(--accent);">POR FAVOR ESTACIONE EN PLAYA Y AGUARDE SU LLAMADO POR WHATSAPP</p>
@@ -257,12 +281,28 @@
     utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/js/utils.js"
   });
 
+  function resetearCamposMaderas() {
+    const grupoTipoMadera = document.getElementById('grupoTipoMadera');
+    const grupoOrdenCarga = document.getElementById('grupoOrdenCarga');
+    const tipoMadera = document.getElementById('tipoMadera');
+    const ordenCarga = document.getElementById('ordenCarga');
+
+    grupoTipoMadera.classList.add('hidden');
+    grupoOrdenCarga.classList.add('hidden');
+    tipoMadera.required = false;
+    tipoMadera.value = '';
+    ordenCarga.required = false;
+    ordenCarga.value = '';
+  }
+
   function cambiarNivelOperacion() {
     const sec1 = document.getElementById('sec1').value;
     const grupoCarga = document.getElementById('grupoCarga');
     const grupoDescarga = document.getElementById('grupoDescarga');
     const sec2 = document.getElementById('sec2');
     const sec3 = document.getElementById('sec3');
+
+    resetearCamposMaderas();
 
     if (sec1 === 'CARGA') {
       grupoCarga.classList.remove('hidden');
@@ -284,6 +324,34 @@
     }
   }
 
+  function cambiarSubtipoDescarga() {
+    const sec3 = document.getElementById('sec3').value;
+    const grupoTipoMadera = document.getElementById('grupoTipoMadera');
+    const tipoMadera = document.getElementById('tipoMadera');
+
+    resetearCamposMaderas();
+
+    if (sec3 === 'MADERAS') {
+      grupoTipoMadera.classList.remove('hidden');
+      tipoMadera.required = true;
+    }
+  }
+
+  function cambiarTipoMadera() {
+    const tipoMadera = document.getElementById('tipoMadera').value;
+    const grupoOrdenCarga = document.getElementById('grupoOrdenCarga');
+    const ordenCarga = document.getElementById('ordenCarga');
+
+    if (tipoMadera !== '') {
+      grupoOrdenCarga.classList.remove('hidden');
+      ordenCarga.required = true;
+    } else {
+      grupoOrdenCarga.classList.add('hidden');
+      ordenCarga.required = false;
+      ordenCarga.value = '';
+    }
+  }
+
   function prepararEnvio(e) {
     e.preventDefault();
 
@@ -292,13 +360,6 @@
       return false;
     }
 
-    const btn = document.getElementById('btnGuardar');
-    const status = document.getElementById('msgStatus');
-    
-    btn.disabled = true;
-    status.style.color = '#ffd54f';
-    status.innerText = "Registrando ingreso, aguarde...";
-
     const empresa = document.getElementById('empresa').value.trim();
     const chofer = document.getElementById('chofer').value.trim();
     const patente = document.getElementById('patente').value.trim().toUpperCase();
@@ -306,6 +367,33 @@
     const sec2 = document.getElementById('sec2').value;
     const sec3 = document.getElementById('sec3').value;
     const opDetalle = (sec1 === 'CARGA') ? sec2 : sec3;
+
+    let detalleFinal = document.getElementById('detalle').value.trim();
+    let resumenMadera = '';
+
+    if (sec1 === 'DESCARGA' && sec3 === 'MADERAS') {
+      const maderaSel = document.getElementById('tipoMadera').value;
+      const nroOC = document.getElementById('ordenCarga').value.trim().toUpperCase();
+
+      if (!maderaSel) {
+        alert("Por favor seleccione el Tipo de Madera.");
+        return false;
+      }
+      if (!nroOC) {
+        alert("Por favor ingrese el Número de Orden de Carga.");
+        return false;
+      }
+
+      resumenMadera = maderaSel + " | OC: " + nroOC;
+      detalleFinal = detalleFinal ? (resumenMadera + " - " + detalleFinal) : resumenMadera;
+    }
+
+    const btn = document.getElementById('btnGuardar');
+    const status = document.getElementById('msgStatus');
+    
+    btn.disabled = true;
+    status.style.color = '#ffd54f';
+    status.innerText = "Registrando ingreso, aguarde...";
 
     const payload = new FormData();
     payload.append('apiKey', 'OroNegro_Secure_Token_2026_x89!');
@@ -317,7 +405,7 @@
     payload.append('sec1', sec1);
     payload.append('sec2', sec2);
     payload.append('sec3', sec3);
-    payload.append('detalle', document.getElementById('detalle').value.trim());
+    payload.append('detalle', detalleFinal);
 
     // Envío en mode no-cors para evitar bloqueos Cross-Origin desde GitHub Pages
     fetch(SCRIPT_URL, {
@@ -333,6 +421,7 @@
         chofer: chofer,
         patente: patente,
         operacion: sec1 + ' - ' + opDetalle,
+        maderaDetalle: resumenMadera,
         hora: hs
       });
     })
@@ -352,6 +441,11 @@
     document.getElementById('tkChofer').innerText = datos.chofer;
     document.getElementById('tkPatente').innerText = datos.patente;
     document.getElementById('tkOperacion').innerText = datos.operacion;
+
+    if (datos.maderaDetalle) {
+      document.getElementById('tkMaderaDetalle').innerText = datos.maderaDetalle;
+      document.getElementById('tkFilaMadera').classList.remove('hidden');
+    }
     
     document.getElementById('ticketExito').classList.remove('hidden');
   }
