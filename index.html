@@ -51,6 +51,19 @@
       margin-bottom: 20px;
     }
 
+    .playa-banner {
+      background: #263238;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      text-align: center;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 0.8px;
+      margin-bottom: 16px;
+    }
+
     .form-group { margin-bottom: 18px; }
 
     label {
@@ -158,7 +171,8 @@
 <body>
 
 <div class="form-card">
-  <h2>REGISTRO DE LLEGADA • EGGER</h2>
+  <h2 id="tituloFormulario">REGISTRO DE LLEGADA • EGGER</h2>
+  <div id="bannerPlaya" class="playa-banner">PLAYA: ORO NEGRO</div>
   
   <form id="ingresoForm" onsubmit="prepararEnvio(event)">
     
@@ -257,6 +271,7 @@
     
     <div class="ticket-info">
       <div><label>Hora Registro:</label> <span id="tkHora">-</span></div>
+      <div><label>Playa:</label> <span id="tkPlaya">-</span></div>
       <div><label>Empresa:</label> <span id="tkEmpresa">-</span></div>
       <div><label>Chofer:</label> <span id="tkChofer">-</span></div>
       <div><label>Patente:</label> <span id="tkPatente">-</span></div>
@@ -272,6 +287,18 @@
 
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx-P0vCEdzjqcg-n5yxcxETkc0CzyactHOivGwDG94hBj8dmnSwUX9J8shGYDxUSC0YAw/exec";
+
+  // Detectar playa desde parámetro URL (?playa=porteria vs normal Oro Negro)
+  const urlParams = new URLSearchParams(window.location.search);
+  const playaParam = (urlParams.get('playa') || '').trim().toUpperCase();
+  const PLAYA_ACTUAL = (playaParam.indexOf('PORTER') !== -1) ? 'PLAYA PORTERÍA' : 'ORO NEGRO';
+
+  document.getElementById('bannerPlaya').innerText = 'UBICACIÓN: ' + PLAYA_ACTUAL;
+  if (PLAYA_ACTUAL === 'PLAYA PORTERÍA') {
+    document.getElementById('tituloFormulario').innerText = 'REGISTRO • PLAYA PORTERÍA';
+    document.getElementById('bannerPlaya').style.borderColor = '#ff9800';
+    document.getElementById('bannerPlaya').style.color = '#ffcc80';
+  }
 
   const phoneInput = document.querySelector("#telefono");
   const iti = window.intlTelInput(phoneInput, {
@@ -398,6 +425,7 @@
     const payload = new FormData();
     payload.append('apiKey', 'OroNegro_Secure_Token_2026_x89!');
     payload.append('website', document.getElementById('website').value);
+    payload.append('playa', PLAYA_ACTUAL);
     payload.append('empresa', empresa);
     payload.append('chofer', chofer);
     payload.append('patente', patente);
@@ -407,7 +435,6 @@
     payload.append('sec3', sec3);
     payload.append('detalle', detalleFinal);
 
-    // Envío en mode no-cors para evitar bloqueos Cross-Origin desde GitHub Pages
     fetch(SCRIPT_URL, {
       method: 'POST',
       mode: 'no-cors',
@@ -417,6 +444,7 @@
       const ahora = new Date();
       const hs = String(ahora.getHours()).padStart(2, '0') + ':' + String(ahora.getMinutes()).padStart(2, '0');
       mostrarExito({
+        playa: PLAYA_ACTUAL,
         empresa: empresa,
         chofer: chofer,
         patente: patente,
@@ -435,8 +463,10 @@
   function mostrarExito(datos) {
     document.getElementById('ingresoForm').classList.add('hidden');
     document.getElementById('msgStatus').classList.add('hidden');
+    document.getElementById('bannerPlaya').classList.add('hidden');
     
     document.getElementById('tkHora').innerText = datos.hora + " hs";
+    document.getElementById('tkPlaya').innerText = datos.playa;
     document.getElementById('tkEmpresa').innerText = datos.empresa;
     document.getElementById('tkChofer').innerText = datos.chofer;
     document.getElementById('tkPatente').innerText = datos.patente;
