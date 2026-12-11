@@ -194,6 +194,11 @@
     </div>
 
     <div class="form-group">
+      <label for="dni">DNI / Documento del Chofer *</label>
+      <input type="text" id="dni" name="dni" required placeholder="Ej: 30123456" maxlength="20" style="text-transform:uppercase;">
+    </div>
+
+    <div class="form-group">
       <label for="patente">Patente (Chasis / Acoplado) *</label>
       <input type="text" id="patente" name="patente" required placeholder="Ej: AA123CD / AB456EF" style="text-transform:uppercase;" maxlength="30">
     </div>
@@ -228,9 +233,46 @@
       <select id="sec3" name="sec3" onchange="cambiarSubtipoDescarga()">
         <option value="">-- Seleccionar Tipo de Descarga --</option>
         <option value="RESINAS">Descarga - Resinas</option>
+        <option value="OTRAS MATERIAS PRIMAS">Descarga - Otras Materias Primas</option>
         <option value="MADERAS">Descarga - Maderas</option>
         <option value="PRODUCTO TERMINADO">Descarga - Producto Terminado</option>
         <option value="OTROS">Descarga - Otros</option>
+      </select>
+    </div>
+
+    <!-- Subselector exclusivo para Descarga - Resinas -->
+    <div class="form-group hidden" id="grupoTipoResina">
+      <label for="tipoResina">Tipo de Resina *</label>
+      <select id="tipoResina">
+        <option value="">-- Seleccionar Tipo de Resina --</option>
+        <option value="HEXION 2502 - PB">HEXION 2502 - PB</option>
+        <option value="HEXION 2503 - PB">HEXION 2503 - PB</option>
+        <option value="HEXION 2423 - MDF">HEXION 2423 - MDF</option>
+        <option value="GPC 7853 - MDF">GPC 7853 - MDF</option>
+        <option value="GPC 7855 - MDF">GPC 7855 - MDF</option>
+        <option value="GPC 7856 - MDF">GPC 7856 - MDF</option>
+        <option value="GPC 7857 - MDF">GPC 7857 - MDF</option>
+        <option value="GPC 9106 - MDF">GPC 9106 - MDF</option>
+        <option value="GPC 1419 - IMP">GPC 1419 - IMP</option>
+        <option value="GPC 1428 - IMP">GPC 1428 - IMP</option>
+      </select>
+    </div>
+
+    <!-- Subselector exclusivo para Descarga - Otras Materias Primas -->
+    <div class="form-group hidden" id="grupoOtrasMaterias">
+      <label for="tipoOtraMateria">Materia Prima *</label>
+      <select id="tipoOtraMateria">
+        <option value="">-- Seleccionar Materia Prima --</option>
+        <option value="SULFATO DE AMONIO - PB">SULFATO DE AMONIO - PB</option>
+        <option value="PDP – EMULSIÓN 25861 - PB">PDP – EMULSIÓN 25861 - PB</option>
+        <option value="ISOGAMA – EMULSIÓN A70 EA - PB">ISOGAMA – EMULSIÓN A70 EA - PB</option>
+        <option value="PAC - MDF">PAC - MDF</option>
+        <option value="PDP – EMULSIÓN 25861 – MDF">PDP – EMULSIÓN 25861 – MDF</option>
+        <option value="PDP – EMULSIÓN 33783 – MDF">PDP – EMULSIÓN 33783 – MDF</option>
+        <option value="ISOGAMA – EMULSIÓN A70 MA – MDF">ISOGAMA – EMULSIÓN A70 MA – MDF</option>
+        <option value="PVA - MOLDURAS">PVA - MOLDURAS</option>
+        <option value="DOLOMITA - MOLDURAS">DOLOMITA - MOLDURAS</option>
+        <option value="GAS OIL">GAS OIL</option>
       </select>
     </div>
 
@@ -274,9 +316,10 @@
       <div><label>Playa:</label> <span id="tkPlaya">-</span></div>
       <div><label>Empresa:</label> <span id="tkEmpresa">-</span></div>
       <div><label>Chofer:</label> <span id="tkChofer">-</span></div>
+      <div><label>DNI / Doc.:</label> <span id="tkDni">-</span></div>
       <div><label>Patente:</label> <span id="tkPatente">-</span></div>
       <div><label>Operación:</label> <span id="tkOperacion">-</span></div>
-      <div id="tkFilaMadera" class="hidden"><label>Material / OC:</label> <span id="tkMaderaDetalle">-</span></div>
+      <div id="tkFilaMaterial" class="hidden"><label>Material / OC:</label> <span id="tkMaterialDetalle">-</span></div>
     </div>
 
     <p style="font-size:13px; font-weight:bold; color:var(--accent);">POR FAVOR ESTACIONE EN PLAYA Y AGUARDE SU LLAMADO POR WHATSAPP</p>
@@ -308,11 +351,23 @@
     utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/js/utils.js"
   });
 
-  function resetearCamposMaderas() {
+  function resetearSubcamposDescarga() {
+    const grupoTipoResina = document.getElementById('grupoTipoResina');
+    const tipoResina = document.getElementById('tipoResina');
+    const grupoOtrasMaterias = document.getElementById('grupoOtrasMaterias');
+    const tipoOtraMateria = document.getElementById('tipoOtraMateria');
     const grupoTipoMadera = document.getElementById('grupoTipoMadera');
     const grupoOrdenCarga = document.getElementById('grupoOrdenCarga');
     const tipoMadera = document.getElementById('tipoMadera');
     const ordenCarga = document.getElementById('ordenCarga');
+
+    grupoTipoResina.classList.add('hidden');
+    tipoResina.required = false;
+    tipoResina.value = '';
+
+    grupoOtrasMaterias.classList.add('hidden');
+    tipoOtraMateria.required = false;
+    tipoOtraMateria.value = '';
 
     grupoTipoMadera.classList.add('hidden');
     grupoOrdenCarga.classList.add('hidden');
@@ -329,7 +384,7 @@
     const sec2 = document.getElementById('sec2');
     const sec3 = document.getElementById('sec3');
 
-    resetearCamposMaderas();
+    resetearSubcamposDescarga();
 
     if (sec1 === 'CARGA') {
       grupoCarga.classList.remove('hidden');
@@ -353,14 +408,18 @@
 
   function cambiarSubtipoDescarga() {
     const sec3 = document.getElementById('sec3').value;
-    const grupoTipoMadera = document.getElementById('grupoTipoMadera');
-    const tipoMadera = document.getElementById('tipoMadera');
 
-    resetearCamposMaderas();
+    resetearSubcamposDescarga();
 
-    if (sec3 === 'MADERAS') {
-      grupoTipoMadera.classList.remove('hidden');
-      tipoMadera.required = true;
+    if (sec3 === 'RESINAS') {
+      document.getElementById('grupoTipoResina').classList.remove('hidden');
+      document.getElementById('tipoResina').required = true;
+    } else if (sec3 === 'OTRAS MATERIAS PRIMAS') {
+      document.getElementById('grupoOtrasMaterias').classList.remove('hidden');
+      document.getElementById('tipoOtraMateria').required = true;
+    } else if (sec3 === 'MADERAS') {
+      document.getElementById('grupoTipoMadera').classList.remove('hidden');
+      document.getElementById('tipoMadera').required = true;
     }
   }
 
@@ -389,16 +448,40 @@
 
     const empresa = document.getElementById('empresa').value.trim();
     const chofer = document.getElementById('chofer').value.trim();
+    const dni = document.getElementById('dni').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
     const patente = document.getElementById('patente').value.trim().toUpperCase();
     const sec1 = document.getElementById('sec1').value;
     const sec2 = document.getElementById('sec2').value;
     const sec3 = document.getElementById('sec3').value;
     const opDetalle = (sec1 === 'CARGA') ? sec2 : sec3;
 
-    let detalleFinal = document.getElementById('detalle').value.trim();
-    let resumenMadera = '';
+    if (!dni || dni.length < 6) {
+      alert("Por favor ingrese un DNI o número de documento válido del chofer.");
+      return false;
+    }
 
-    if (sec1 === 'DESCARGA' && sec3 === 'MADERAS') {
+    let detalleFinal = document.getElementById('detalle').value.trim();
+    let resumenMaterial = '';
+
+    if (sec1 === 'DESCARGA' && sec3 === 'RESINAS') {
+      const resinaSel = document.getElementById('tipoResina').value;
+      if (!resinaSel) {
+        alert("Por favor seleccione el Tipo de Resina.");
+        return false;
+      }
+      resumenMaterial = resinaSel;
+      detalleFinal = detalleFinal ? (resumenMaterial + " - " + detalleFinal) : resumenMaterial;
+
+    } else if (sec1 === 'DESCARGA' && sec3 === 'OTRAS MATERIAS PRIMAS') {
+      const materiaSel = document.getElementById('tipoOtraMateria').value;
+      if (!materiaSel) {
+        alert("Por favor seleccione la Materia Prima.");
+        return false;
+      }
+      resumenMaterial = materiaSel;
+      detalleFinal = detalleFinal ? (resumenMaterial + " - " + detalleFinal) : resumenMaterial;
+
+    } else if (sec1 === 'DESCARGA' && sec3 === 'MADERAS') {
       const maderaSel = document.getElementById('tipoMadera').value;
       const nroOC = document.getElementById('ordenCarga').value.trim().toUpperCase();
 
@@ -411,8 +494,8 @@
         return false;
       }
 
-      resumenMadera = maderaSel + " | OC: " + nroOC;
-      detalleFinal = detalleFinal ? (resumenMadera + " - " + detalleFinal) : resumenMadera;
+      resumenMaterial = maderaSel + " | OC: " + nroOC;
+      detalleFinal = detalleFinal ? (resumenMaterial + " - " + detalleFinal) : resumenMaterial;
     }
 
     const btn = document.getElementById('btnGuardar');
@@ -428,6 +511,7 @@
     payload.append('playa', PLAYA_ACTUAL);
     payload.append('empresa', empresa);
     payload.append('chofer', chofer);
+    payload.append('dni', dni);
     payload.append('patente', patente);
     payload.append('telefono', iti.getNumber());
     payload.append('sec1', sec1);
@@ -447,9 +531,10 @@
         playa: PLAYA_ACTUAL,
         empresa: empresa,
         chofer: chofer,
+        dni: dni,
         patente: patente,
         operacion: sec1 + ' - ' + opDetalle,
-        maderaDetalle: resumenMadera,
+        materialDetalle: resumenMaterial,
         hora: hs
       });
     })
@@ -469,12 +554,13 @@
     document.getElementById('tkPlaya').innerText = datos.playa;
     document.getElementById('tkEmpresa').innerText = datos.empresa;
     document.getElementById('tkChofer').innerText = datos.chofer;
+    document.getElementById('tkDni').innerText = datos.dni;
     document.getElementById('tkPatente').innerText = datos.patente;
     document.getElementById('tkOperacion').innerText = datos.operacion;
 
-    if (datos.maderaDetalle) {
-      document.getElementById('tkMaderaDetalle').innerText = datos.maderaDetalle;
-      document.getElementById('tkFilaMadera').classList.remove('hidden');
+    if (datos.materialDetalle) {
+      document.getElementById('tkMaterialDetalle').innerText = datos.materialDetalle;
+      document.getElementById('tkFilaMaterial').classList.remove('hidden');
     }
     
     document.getElementById('ticketExito').classList.remove('hidden');
