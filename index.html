@@ -124,6 +124,34 @@
       min-height: 20px;
     }
 
+    .privacy-pre-note {
+      font-size: 11px;
+      color: var(--text-dim);
+      line-height: 1.4;
+      margin-top: 4px;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .privacy-toggle {
+      color: var(--accent);
+      text-decoration: underline;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .privacy-pre-box {
+      background: #171717;
+      border: 1px solid #333;
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 10px;
+      line-height: 1.4;
+      color: #b0bec5;
+      text-align: justify;
+      margin-bottom: 10px;
+    }
+
     .ticket-card {
       background: #142a1e;
       border: 2px solid var(--accent);
@@ -165,6 +193,89 @@
       font-weight: bold;
       color: #fff;
       text-align: right;
+    }
+
+    .ticket-disclaimer {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.25);
+      font-size: 9.5px;
+      line-height: 1.38;
+      color: #a5d6a7;
+      text-align: justify;
+    }
+
+    /* Modal Documentación Obligatoria */
+    .doc-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+
+    .doc-modal-card {
+      background: #1e1e1e;
+      border: 2px solid #ff9800;
+      border-radius: 12px;
+      padding: 22px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+    }
+
+    .doc-modal-card h4 {
+      color: #ffcc80;
+      font-size: 16px;
+      margin-bottom: 8px;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+
+    .doc-modal-card p {
+      font-size: 13px;
+      color: #e0e0e0;
+      line-height: 1.45;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .doc-modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-modal-cancel {
+      flex: 1;
+      background: #424242;
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .btn-modal-confirm {
+      flex: 2;
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 12px;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .btn-modal-confirm:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
   </style>
 </head>
@@ -298,8 +409,16 @@
     </div>
 
     <div class="form-group">
-      <label for="detalle">Observaciones / Remito / Orden</label>
+      <label for="detalle" id="labelDetalle">Observaciones / Remito / Orden</label>
       <textarea id="detalle" name="detalle" rows="2" placeholder="Detalles adicionales..." maxlength="250"></textarea>
+    </div>
+
+    <p class="privacy-pre-note">
+      Al registrarse acepta el tratamiento de sus datos personales por EGGER ARGENTINA S.A.U. (Ley 25.326).
+      <span class="privacy-toggle" onclick="toggleAvisoPrevio()">Ver detalle legal</span>
+    </p>
+    <div id="avisoLegalPrevio" class="privacy-pre-box hidden">
+      Por el presente he sido informado que, EGGER ARGENTINA S.A.U., como responsable de la base de datos: (i) procesará estos datos personales, y podrá compartirlos con terceros tales como empresas afiliadas del grupo EGGER, auditores externos y aseguradoras, a fin de cumplir con las obligaciones comerciales y legales vigentes; (ii) no estoy obligado/a a proporcionar y autorizar el uso de mis Datos Personales, pero que, de no hacerlo, EGGER no podrá procesarlos para los fines descriptos anteriormente; (iii) los Datos Personales podrán ser compartidos con terceros y transferidos fuera de la República Argentina, incluso a países cuya legislación no ofrezca un estándar de protección en materia datos personales equivalente al de la República Argentina; (iv) tengo derecho a acceder, rectificar, actualizar y, de corresponder, suprimir mis Datos Personales de acuerdo a la normativa aplicable, enviando para ello un email a privacy@egger.com; (v) la Agencia de Acceso a la Información Pública, en su carácter de Órgano de Control de la Ley Nº 25.326, tiene la atribución de atender las denuncias y reclamos que se interpongan con relación al incumplimiento de las normas sobre protección de datos personales.
     </div>
 
     <button type="submit" id="btnGuardar" class="btn-submit">REGISTRAR LLEGADA</button>
@@ -319,10 +438,30 @@
       <div><label>DNI / Doc.:</label> <span id="tkDni">-</span></div>
       <div><label>Patente:</label> <span id="tkPatente">-</span></div>
       <div><label>Operación:</label> <span id="tkOperacion">-</span></div>
-      <div id="tkFilaMaterial" class="hidden"><label>Material / OC:</label> <span id="tkMaterialDetalle">-</span></div>
+      <div id="tkFilaMaterial" class="hidden"><label>Material / Doc.:</label> <span id="tkMaterialDetalle">-</span></div>
     </div>
 
     <p style="font-size:13px; font-weight:bold; color:var(--accent);">POR FAVOR ESTACIONE EN PLAYA Y AGUARDE SU LLAMADO POR WHATSAPP</p>
+
+    <div class="ticket-disclaimer">
+      Por el presente he sido informado que, EGGER ARGENTINA S.A.U., como responsable de la base de datos: (i) procesará estos datos personales, y podrá compartirlos con terceros tales como empresas afiliadas del grupo EGGER, auditores externos y aseguradoras, a fin de cumplir con las obligaciones comerciales y legales vigentes; (ii) no estoy obligado/a a proporcionar y autorizar el uso de mis Datos Personales, pero que, de no hacerlo, EGGER no podrá procesarlos para los fines descriptos anteriormente; (iii) los Datos Personales podrán ser compartidos con terceros y transferidos fuera de la República Argentina, incluso a países cuya legislación no ofrezca un estándar de protección en materia datos personales equivalente al de la República Argentina; (iv) tengo derecho a acceder, rectificar, actualizar y, de corresponder, suprimir mis Datos Personales de acuerdo a la normativa aplicable, enviando para ello un email a privacy@egger.com; (v) la Agencia de Acceso a la Información Pública, en su carácter de Órgano de Control de la Ley Nº 25.326, tiene la atribución de atender las denuncias y reclamos que se interpongan con relación al incumplimiento de las normas sobre protección de datos personales.
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DE DOCUMENTACIÓN OBLIGATORIA (RESINAS / OTRAS MATERIAS PRIMAS) -->
+<div id="modalDocObligatoria" class="doc-modal-overlay hidden">
+  <div class="doc-modal-card">
+    <h4>DOCUMENTACIÓN OBLIGATORIA</h4>
+    <p>Para descargas de <strong id="modalDocTipoTexto" style="color:#ffcc80;">Resinas / Materias Primas</strong> debe ingresar obligatoriamente el <strong>N° de Remito, Factura u Orden</strong> antes de completar el registro.</p>
+    <div class="form-group" style="margin-bottom:0;">
+      <label for="inputDocModal">N° de Remito / Factura / Orden *</label>
+      <input type="text" id="inputDocModal" placeholder="Ej: R-0001-00012345" maxlength="80" style="text-transform:uppercase; font-size:16px;" oninput="validarInputDocModal()">
+    </div>
+    <div class="doc-modal-actions">
+      <button type="button" class="btn-modal-cancel" onclick="cerrarModalDocObligatoria()">Volver</button>
+      <button type="button" id="btnConfirmarDocModal" class="btn-modal-confirm" disabled onclick="confirmarModalDocObligatoria()">Confirmar y Registrar</button>
+    </div>
   </div>
 </div>
 
@@ -351,6 +490,22 @@
     utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/js/utils.js"
   });
 
+  function toggleAvisoPrevio() {
+    document.getElementById('avisoLegalPrevio').classList.toggle('hidden');
+  }
+
+  function actualizarEtiquetaDetalle(esDocObligatoria) {
+    const lbl = document.getElementById('labelDetalle');
+    const txt = document.getElementById('detalle');
+    if (esDocObligatoria) {
+      lbl.innerHTML = 'N° de Remito / Factura / Orden <span style="color:#ff9800;">* (Obligatorio)</span>';
+      txt.placeholder = 'Obligatorio: Ingrese N° de Remito, Factura u Orden...';
+    } else {
+      lbl.innerText = 'Observaciones / Remito / Orden';
+      txt.placeholder = 'Detalles adicionales...';
+    }
+  }
+
   function resetearSubcamposDescarga() {
     const grupoTipoResina = document.getElementById('grupoTipoResina');
     const tipoResina = document.getElementById('tipoResina');
@@ -375,6 +530,8 @@
     tipoMadera.value = '';
     ordenCarga.required = false;
     ordenCarga.value = '';
+
+    actualizarEtiquetaDetalle(false);
   }
 
   function cambiarNivelOperacion() {
@@ -414,9 +571,11 @@
     if (sec3 === 'RESINAS') {
       document.getElementById('grupoTipoResina').classList.remove('hidden');
       document.getElementById('tipoResina').required = true;
+      actualizarEtiquetaDetalle(true);
     } else if (sec3 === 'OTRAS MATERIAS PRIMAS') {
       document.getElementById('grupoOtrasMaterias').classList.remove('hidden');
       document.getElementById('tipoOtraMateria').required = true;
+      actualizarEtiquetaDetalle(true);
     } else if (sec3 === 'MADERAS') {
       document.getElementById('grupoTipoMadera').classList.remove('hidden');
       document.getElementById('tipoMadera').required = true;
@@ -438,8 +597,46 @@
     }
   }
 
+  function esDocumentoValido(texto) {
+    if (!texto) return false;
+    const alfanum = texto.replace(/[^A-Z0-9]/gi, '');
+    return alfanum.length >= 3;
+  }
+
+  function abrirModalDocObligatoria(subtipoLabel) {
+    document.getElementById('modalDocTipoTexto').innerText = subtipoLabel;
+    const inp = document.getElementById('inputDocModal');
+    inp.value = document.getElementById('detalle').value.trim();
+    validarInputDocModal();
+    document.getElementById('modalDocObligatoria').classList.remove('hidden');
+    setTimeout(() => inp.focus(), 80);
+  }
+
+  function cerrarModalDocObligatoria() {
+    document.getElementById('modalDocObligatoria').classList.add('hidden');
+  }
+
+  function validarInputDocModal() {
+    const val = document.getElementById('inputDocModal').value.trim();
+    document.getElementById('btnConfirmarDocModal').disabled = !esDocumentoValido(val);
+  }
+
+  function confirmarModalDocObligatoria() {
+    const val = document.getElementById('inputDocModal').value.trim().toUpperCase();
+    if (!esDocumentoValido(val)) return;
+    document.getElementById('detalle').value = val;
+    cerrarModalDocObligatoria();
+    prepararEnvio(null);
+  }
+
+  document.getElementById('inputDocModal').addEventListener('keyup', function(ev) {
+    if (ev.key === 'Enter' && !document.getElementById('btnConfirmarDocModal').disabled) {
+      confirmarModalDocObligatoria();
+    }
+  });
+
   function prepararEnvio(e) {
-    e.preventDefault();
+    if (e) e.preventDefault();
 
     if (!iti.isValidNumber()) {
       alert("Por favor ingrese un número de teléfono celular válido.");
@@ -460,7 +657,8 @@
       return false;
     }
 
-    let detalleFinal = document.getElementById('detalle').value.trim();
+    let obsActual = document.getElementById('detalle').value.trim();
+    let detalleFinal = obsActual;
     let resumenMaterial = '';
 
     if (sec1 === 'DESCARGA' && sec3 === 'RESINAS') {
@@ -469,8 +667,12 @@
         alert("Por favor seleccione el Tipo de Resina.");
         return false;
       }
-      resumenMaterial = resinaSel;
-      detalleFinal = detalleFinal ? (resumenMaterial + " - " + detalleFinal) : resumenMaterial;
+      if (!esDocumentoValido(obsActual)) {
+        abrirModalDocObligatoria('Descarga - Resinas');
+        return false;
+      }
+      resumenMaterial = resinaSel + " | Doc: " + obsActual.toUpperCase();
+      detalleFinal = resumenMaterial;
 
     } else if (sec1 === 'DESCARGA' && sec3 === 'OTRAS MATERIAS PRIMAS') {
       const materiaSel = document.getElementById('tipoOtraMateria').value;
@@ -478,8 +680,12 @@
         alert("Por favor seleccione la Materia Prima.");
         return false;
       }
-      resumenMaterial = materiaSel;
-      detalleFinal = detalleFinal ? (resumenMaterial + " - " + detalleFinal) : resumenMaterial;
+      if (!esDocumentoValido(obsActual)) {
+        abrirModalDocObligatoria('Descarga - Otras Materias Primas');
+        return false;
+      }
+      resumenMaterial = materiaSel + " | Doc: " + obsActual.toUpperCase();
+      detalleFinal = resumenMaterial;
 
     } else if (sec1 === 'DESCARGA' && sec3 === 'MADERAS') {
       const maderaSel = document.getElementById('tipoMadera').value;
@@ -495,7 +701,7 @@
       }
 
       resumenMaterial = maderaSel + " | OC: " + nroOC;
-      detalleFinal = detalleFinal ? (resumenMaterial + " - " + detalleFinal) : resumenMaterial;
+      detalleFinal = obsActual ? (resumenMaterial + " - " + obsActual) : resumenMaterial;
     }
 
     const btn = document.getElementById('btnGuardar');
